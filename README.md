@@ -13,6 +13,7 @@ A collection of high-productivity AI agent skills following the open [Agent Skil
 | [`github-attach`](skills/github-attach/SKILL.md) | Upload images and video assets to GitHub issues/PRs via `gh --attach` or headless browser composer harvest. | GitHub CLI (`gh >= 2.99`) or Playwright |
 | [`create-pr`](skills/create-pr/SKILL.md) | Analyzes branch commits/diffs, extracts ticket identifiers, and crafts structured, high-level pull requests. | GitHub MCP or `gh` CLI |
 | [`make-commit`](skills/make-commit/SKILL.md) | Breaks down working tree changes into granular, atomic Conventional Commits with clean scope separation. | `git` |
+| [`orchestrate-epic`](skills/orchestrate-epic/SKILL.md) | Coordinates a multi-ticket epic across child Orca worktrees in SDLC waves, maintains a temp markdown tracker, and opens PRs for review. | `orca` CLI (`orchestration` skill); optional Linear, `gh`, `make-commit`, `create-pr` |
 | [`update-pr`](skills/update-pr/SKILL.md) | Inspects incremental delta changes against an existing PR and updates the title and high-level summary. | GitHub MCP or `gh` CLI |
 
 ---
@@ -48,6 +49,59 @@ npx skills update -g
 
 ---
 
+## Usage & Examples
+
+Once installed, skills trigger automatically from matching requests, or explicitly with `/<skill-name>` in agents that support skill slash commands.
+
+### Multi-ticket epics (`orchestrate-epic`)
+
+- **Default Linear epic** (max 2 concurrent child worktrees, full SDLC loop):
+  ```text
+  /orchestrate-epic Run the remaining tickets in CRA-772
+  ```
+- **Custom concurrency and scaled-down SDLC**:
+  ```text
+  Orchestrate CRA-772 with max 3 workers. Skip separate security review on docs-only tickets.
+  ```
+- **Without Linear** (prompt task list or GitHub Issues):
+  ```text
+  Orchestrate these tasks in parallel waves targeting main, and open a PR for each:
+  1. Add CSV export endpoint
+  2. Add export button to reports table (stack on task 1 if shared files overlap)
+  ```
+
+### Single-branch git and PR flow
+
+- **Commit changes atomically** (`make-commit`):
+  ```text
+  Commit my current changes into atomic Conventional Commits
+  ```
+- **Open a PR with demo capture** (`create-pr`, `demo-capture`, `github-attach`):
+  ```text
+  Open a PR for this branch and attach screenshots of the updated settings modal
+  ```
+- **Address review feedback** (`address-pr`):
+  ```text
+  /address-pr Fix the unresolved review comments on PR #42
+  ```
+- **Refresh an open PR after more commits** (`update-pr`):
+  ```text
+  Update the PR title and summary after my latest commits
+  ```
+
+### Standalone demo capture and media upload
+
+- **Record a web or mobile walkthrough** (`demo-capture`):
+  ```text
+  Capture a headless demo screenshot and video of the checkout flow on localhost:3000
+  ```
+- **Attach assets to an existing issue or PR** (`github-attach`):
+  ```text
+  Upload ./tmp/demo.mp4 and ./tmp/after.png to PR #42
+  ```
+
+---
+
 ## Prerequisites & Setup
 
 ### Environment Variables & Authentication
@@ -70,6 +124,10 @@ npx skills update -g
      ```bash
      brew install ffmpeg
      ```
+
+4. **Orca CLI & Orchestration (for `orchestrate-epic`)**:
+   - **Required**: Orca (`orca` CLI) with the built-in `orchestration` skill for managing child worktrees and worker runs.
+   - **Optional**: Linear (`orca-linear` or Linear MCP) or GitHub Issues (`gh`), plus `make-commit` and `create-pr` from this repo (the skill falls back to prompt task lists, `git`, and `gh pr create` when those are absent).
 
 ---
 
@@ -98,6 +156,8 @@ agent-skills/
     │   └── scripts/
     │       └── upload-to-github.js
     ├── make-commit/
+    │   └── SKILL.md
+    ├── orchestrate-epic/
     │   └── SKILL.md
     └── update-pr/
         └── SKILL.md
