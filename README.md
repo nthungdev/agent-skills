@@ -13,6 +13,7 @@ A collection of high-productivity AI agent skills following the open [Agent Skil
 | [`github-attach`](skills/github-attach/SKILL.md) | Upload images and video assets to GitHub issues/PRs via `gh --attach` or headless browser composer harvest. | GitHub CLI (`gh >= 2.99`) or Playwright |
 | [`create-pr`](skills/create-pr/SKILL.md) | Analyzes branch commits/diffs, extracts ticket identifiers, and crafts structured, high-level pull requests. | GitHub MCP or `gh` CLI |
 | [`make-commit`](skills/make-commit/SKILL.md) | Breaks down working tree changes into granular, atomic Conventional Commits with clean scope separation. | `git` |
+| [`orchestrate-epic`](skills/orchestrate-epic/SKILL.md) | Coordinates a multi-ticket epic across child Orca worktrees in SDLC waves, maintains a temp markdown tracker, and opens PRs for review. | `orca` CLI (`orchestration` skill); optional Linear, `gh`, `make-commit`, `create-pr` |
 | [`update-pr`](skills/update-pr/SKILL.md) | Inspects incremental delta changes against an existing PR and updates the title and high-level summary. | GitHub MCP or `gh` CLI |
 
 ---
@@ -71,6 +72,10 @@ npx skills update -g
      brew install ffmpeg
      ```
 
+4. **Orca CLI & Orchestration (for `orchestrate-epic`)**:
+   - **Required**: Orca (`orca` CLI) with the built-in `orchestration` skill for managing child worktrees and worker runs.
+   - **Optional**: Linear (`orca-linear` or Linear MCP) or GitHub Issues (`gh`), plus `make-commit` and `create-pr` from this repo (the skill falls back to prompt task lists, `git`, and `gh pr create` when those are absent).
+
 ---
 
 ## Directory Structure
@@ -98,6 +103,8 @@ agent-skills/
     │   └── scripts/
     │       └── upload-to-github.js
     ├── make-commit/
+    │   └── SKILL.md
+    ├── orchestrate-epic/
     │   └── SKILL.md
     └── update-pr/
         └── SKILL.md
