@@ -49,6 +49,59 @@ npx skills update -g
 
 ---
 
+## Usage & Examples
+
+Once installed, skills trigger automatically from matching requests, or explicitly with `/<skill-name>` in agents that support skill slash commands.
+
+### Multi-ticket epics (`orchestrate-epic`)
+
+- **Default Linear epic** (max 2 concurrent child worktrees, full SDLC loop):
+  ```text
+  /orchestrate-epic Run the remaining tickets in CRA-772
+  ```
+- **Custom concurrency and scaled-down SDLC**:
+  ```text
+  Orchestrate CRA-772 with max 3 workers. Skip separate security review on docs-only tickets.
+  ```
+- **Without Linear** (prompt task list or GitHub Issues):
+  ```text
+  Orchestrate these tasks in parallel waves targeting main, and open a PR for each:
+  1. Add CSV export endpoint
+  2. Add export button to reports table (stack on task 1 if shared files overlap)
+  ```
+
+### Single-branch git and PR flow
+
+- **Commit changes atomically** (`make-commit`):
+  ```text
+  Commit my current changes into atomic Conventional Commits
+  ```
+- **Open a PR with demo capture** (`create-pr`, `demo-capture`, `github-attach`):
+  ```text
+  Open a PR for this branch and attach screenshots of the updated settings modal
+  ```
+- **Address review feedback** (`address-pr`):
+  ```text
+  /address-pr Fix the unresolved review comments on PR #42
+  ```
+- **Refresh an open PR after more commits** (`update-pr`):
+  ```text
+  Update the PR title and summary after my latest commits
+  ```
+
+### Standalone demo capture and media upload
+
+- **Record a web or mobile walkthrough** (`demo-capture`):
+  ```text
+  Capture a headless demo screenshot and video of the checkout flow on localhost:3000
+  ```
+- **Attach assets to an existing issue or PR** (`github-attach`):
+  ```text
+  Upload ./tmp/demo.mp4 and ./tmp/after.png to PR #42
+  ```
+
+---
+
 ## Prerequisites & Setup
 
 ### Environment Variables & Authentication
