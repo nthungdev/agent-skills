@@ -64,7 +64,7 @@ Coordinates an epic or multi-ticket batch by running supervised worker sessions 
 
 ### Step 3: Initialize the tracker file
 
-Create the temporary markdown tracker file and share its path with the user:
+Create the temporary markdown tracker file and share its path with the user. Format `Ticket` and `PR` cells as markdown hyperlinks (`[<TICKET-ID>](<ticket-url>)` and `[#<number>](<pr-url>)`) whenever a ticket or PR URL exists (including Linear, GitHub Issues, or other linked trackers):
 
 ```markdown
 # <EPIC-ID> <Epic title>: tracker
@@ -143,7 +143,7 @@ Required handback to coordinator:
    - **Failed or stuck worker**: inspect the worker's state and logs, re-dispatch once if transient, or mark it blocked in the tracker and notify the user.
 3. When a worker reports `worker_done`:
    - Verify the PR URL, base branch, check results, and any tracker update (post the PR comment and move the ticket to In Review yourself if the worker lacked tracker access).
-   - Update the tracker file's Tickets table and Log.
+   - Update the tracker file's Tickets table (formatting `Ticket` and `PR` as markdown hyperlinks when URLs exist) and Log.
    - Immediately dispatch the next queued ticket so active workers stay at the concurrency cap until the queue is empty.
 4. Send the user a concise milestone update for each completed PR:
    - PR link and base branch (with retarget reminder if stacked).
@@ -160,7 +160,7 @@ When all queued tickets have open PRs:
 1. Update the tracker file with the final state of every ticket.
 2. Post a final summary containing:
    - Recommended PR review and merge order (base PRs first, then stacked PRs).
-   - Complete table of tickets, branches, base branches, and PR links.
+   - Complete table of tickets, branches, base branches, and PRs with clickable ticket and PR links.
    - Consolidated list of assumptions or unverified items to check during review.
    - Final tracker file path.
 3. Stop. Do not start PR review remediation unless the user explicitly asks in a follow-up turn.
