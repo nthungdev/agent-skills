@@ -51,24 +51,28 @@ This skill automates the creation of a GitHub Pull Request comparing the current
    - GitHub Repository & Owner:
      - Run `git remote get-url origin` or `gh repo view --json owner,name`.
 
-2. **Detect Origin's Primary (Default) Branch**:
-   - Try resolving `origin/HEAD`:
+2. **Detect Base Branch (Default or Explicit Override)**:
+   - If the user or calling workflow (such as `orchestrate-epic` for a stacked PR) specifies an explicit target base branch, use that `<base-branch>` instead of the repo default branch.
+   - Otherwise, detect origin's primary (default) branch:
+     - Try resolving `origin/HEAD`:
+       ```bash
+       git rev-parse --abbrev-ref origin/HEAD 2>/dev/null
+       ```
+       (e.g., returns `origin/main` -> strip `origin/` to get `main`).
+     - If `origin/HEAD` is unset, query via GitHub CLI:
+       ```bash
+       gh repo view --json defaultBranchRef --jq .defaultBranchRef.name 2>/dev/null
+       ```
+     - Fallback: check `origin/main`, then `origin/master`.
+   - Update remote refs for the resolved base branch:
      ```bash
-     git rev-parse --abbrev-ref origin/HEAD 2>/dev/null
-     ```
-     (e.g., returns `origin/main` -> strip `origin/` to get `main`).
-   - If `origin/HEAD` is unset, query via GitHub CLI:
-     ```bash
-     gh repo view --json defaultBranchRef --jq .defaultBranchRef.name 2>/dev/null
-     ```
-   - Fallback: check `origin/main`, then `origin/master`.
-   - Update remote refs for the primary branch:
-     ```bash
-     git fetch origin <primary-branch>
+     git fetch origin <base-branch>
      ```
 
 3. **Check Working Tree & Push Status**:
-   - Run `git status -s`. If there are uncommitted changes, inform the user and ask if they should be committed first.
+   - Run `git status -s`. If there are uncommitted changes:
+     - Ignore files unrelated to the current branch's task (never stage or commit them, and do not block PR creation).
+     - If uncommitted files clearly belong to the current task, commit only those task files via `make-commit` before pushing.
    - Ensure current branch is pushed to remote:
      ```bash
      git push -u origin <current-branch>
@@ -76,17 +80,17 @@ This skill automates the creation of a GitHub Pull Request comparing the current
 
 ---
 
-### Step 2: Analyze Commits and Diffs (HEAD vs Primary Branch)
+### Step 2: Analyze Commits and Diffs (HEAD vs Base Branch)
 
 1. **Inspect Commits**:
    ```bash
-   git log origin/<primary-branch>..HEAD --oneline
+   git log origin/<base-branch>..HEAD --oneline
    ```
-   If no commits exist between `origin/<primary-branch>` and `HEAD`, notify the user that there are no new commits to create a pull request for.
+   If no commits exist between `origin/<base-branch>` and `HEAD`, notify the user that there are no new commits to create a pull request for.
 
 2. **Inspect Changed Files & Stat**:
    ```bash
-   git diff --stat origin/<primary-branch>...HEAD
+   git diff --stat origin/<base-branch>...HEAD
    ```
 
 ---
@@ -168,7 +172,7 @@ This skill automates the creation of a GitHub Pull Request comparing the current
        "owner": "<owner>",
        "repo": "<repo>",
        "head": "<current-branch>",
-       "base": "<primary-branch>",
+       "base": "<base-branch>",
        "title": "<title>",
        "body": "<body>"
      }
@@ -178,7 +182,7 @@ This skill automates the creation of a GitHub Pull Request comparing the current
 2. **GitHub CLI (Fallback)**:
    If GitHub MCP is unavailable:
    ```bash
-   gh pr create --base "<primary-branch>" --head "<current-branch>" --title "<title>" --body "<body>"
+   gh pr create --base "<base-branch>" --head "<current-branch>" --title "<title>" --body "<body>"
    ```
 
 3. **Attach Demo Media** (only if Step 4 produced assets), using the **github-attach** skill:

@@ -23,8 +23,8 @@ This skill automates updating an existing GitHub Pull Request associated with th
    - Summarize the business/functional intent and key architectural components impacted by both initial and newly added commits.
 2. **Ticket ID Prefix**:
    - Maintain the ticket ID prefix in the PR title: `[<TICKET-ID>] <type>(<scope>): <summary>` (e.g., `[PROJ-123] feat(auth): add OAuth2 token refresh`).
-3. **Approval Before Mutation**:
-   - Present proposed title, description, and demo asset updates to the user for confirmation prior to calling update tools, unless the user explicitly requested automatic updates (e.g., *"update PR directly"*, *"auto-apply"*).
+3. **Execute Directly by Default**:
+   - Apply title, description, and demo asset updates directly without pausing for user confirmation, unless the user explicitly asks to preview the draft first.
 4. **Demo Media for User-Visible Changes**:
    - If commits added since the last description (or since the existing demo) change anything a user can see or interact with, re-capture affected flows with the **demo-capture** skill (Step 4) and attach them with **github-attach** (Step 6).
    - Keep existing media for flows that did not change. Replace media only for flows that did. Capture as many screenshots and recordings as it takes; no fixed count.
@@ -39,6 +39,9 @@ This skill automates updating an existing GitHub Pull Request associated with th
    - No per-file changelog and no before/after section (the diff and demo media cover those).
    - Section order: Overview, Key Changes, Demo, How to test, Review focus, Flow, Risk / Rollout, Related Issue.
    - When updating, refresh these sections to match the full PR state; drop any that no longer apply.
+6. **Readable Bullets**:
+   - If a bullet point would enumerate more than 2 distinct items, break them into nested sub-bullets instead of comma-separating them on one line.
+   - Each sub-bullet should describe one artifact or concept.
 
 ---
 
@@ -80,7 +83,7 @@ This skill automates updating an existing GitHub Pull Request associated with th
 
 1. **Check Working Tree**:
    - Run `git status -s`.
-   - If there are uncommitted changes, notify the user and ask if they should be committed before updating the PR.
+   - If there are uncommitted changes, ignore files unrelated to the current branch's task (never stage or commit them, and do not block the PR update). Only commit uncommitted files via `make-commit` if they clearly belong to the current task.
 2. **Push Recent Commits to Origin**:
    - Check if local branch is ahead of `origin/<current-branch>`:
      ```bash
@@ -95,8 +98,15 @@ This skill automates updating an existing GitHub Pull Request associated with th
 
 ### Step 3: Analyze Commits & Diffs against PR Base Branch
 
-1. **Identify Base Branch**:
+1. **Identify or Retarget Base Branch**:
    - Use the `baseRefName` or `base.ref` from the existing PR (e.g., `main`, or another branch if stacked).
+   - If the user asked to retarget the PR to a new base branch `<new-base>`:
+     - **GitHub MCP (Preferred)**: pass `"base": "<new-base>"` to `update_pull_request` on `github-mcp-server` (either now or together with the title/body update in Step 6).
+     - **GitHub CLI (Fallback)**:
+       ```bash
+       gh pr edit <PR_NUMBER> --base "<new-base>"
+       ```
+     - Use `<new-base>` as `<base-branch>` for all diff and commit comparisons below.
 2. **Fetch and Compare Commits**:
    ```bash
    git fetch origin <base-branch>
@@ -164,13 +174,9 @@ This skill automates updating an existing GitHub Pull Request associated with th
 
 ---
 
-### Step 6: Present Proposal, Apply Updates & Attach Demo Media
+### Step 6: Apply Updates & Attach Demo Media
 
-1. **Present Proposal**:
-   - Show PR number, link, proposed title, and proposed markdown description.
-   - Wait for user confirmation unless auto-apply was requested.
-
-2. **Apply Update via GitHub MCP (Preferred)**:
+1. **Apply Update via GitHub MCP (Preferred)**:
    Call `call_mcp_tool` on `github-mcp-server` with tool `update_pull_request`:
    ```json
    {
@@ -186,17 +192,17 @@ This skill automates updating an existing GitHub Pull Request associated with th
    }
    ```
 
-3. **Apply Update via GitHub CLI (Fallback)**:
+2. **Apply Update via GitHub CLI (Fallback)**:
    If MCP is unavailable:
    ```bash
    gh pr edit <PR_NUMBER> --title "<NEW_TITLE>" --body "<NEW_DESCRIPTION>"
    ```
 
-4. **Attach Demo Media** (only if Step 4 produced assets), using the **github-attach** skill:
+3. **Attach Demo Media** (only if Step 4 produced assets), using the **github-attach** skill:
    - `gh --version` >= 2.99 on github.com: Path A (`gh pr edit <n> --attach ...`), then apply image sizing per github-attach.
    - Otherwise: Path B (browser harvest against the PR URL), then update the body with `gh pr edit --body-file` or GitHub MCP `update_pull_request`.
    - Place new media under `## Demo` (replacing media for re-captured flows), keep any attribution footer last, then run github-attach's Verify checks.
    - If upload fails (e.g. exit code 3, not logged in), leave the PR as updated, tell the user the exact fix (`--login`), and list the local asset paths.
 
-5. **Confirm Update**:
+4. **Report Outcome**:
    - Provide the PR URL and state whether the PR was updated and whether demo media was attached, skipped (with reason), or failed.
