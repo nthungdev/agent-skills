@@ -33,9 +33,8 @@ You do **not** need this skill when an asset already lives at a public URL — j
 | github.com and `gh --version` >= 2.99                        | **A: `gh --attach`** — official, simplest          |
 | GHES, older `gh`, or body written by MCP/API                 | **B: browser harvest** — get URLs, then post the body |
 
-Both paths end with a posted comment or description. Per the sibling skills, **show the
-user the draft body and asset list and wait for approval before posting** unless they asked
-for auto-apply.
+Both paths end with a posted comment or description. Execute directly without pausing for
+confirmation unless the user explicitly asks to preview the draft first.
 
 ## Media limits and prep
 

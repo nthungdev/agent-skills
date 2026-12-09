@@ -36,10 +36,11 @@ This skill automates inspecting the current git working tree changes, structurin
    - **One logical change per commit**: Do not lump unrelated or loosely related changes together. If a set of changes can be meaningfully isolated while keeping each commit working and buildable, split them into separate commits.
    - **Never mix refactoring/formatting with functional changes**: Always isolate pure refactors, renames, or lint fixes from behavioral changes (`feat` or `fix`).
    - **Isolate dependencies, data models, logic, UI, and tests**: Whenever possible, commit foundational changes (dependencies, types, schema migrations) before consuming logic, followed by UI changes, test suites, and documentation.
-   - **Hunk-level separation**: When a single file contains both unrelated cleanups (or formatting) and a functional change, stage them separately using hunk/patch staging (`git add -p`) or by committing changes incrementally.
+   - **Hunk-level separation**: When a single file contains both unrelated cleanups (or formatting) and a functional change, stage them separately using non-interactive partial staging (apply a filtered patch via `git apply --cached`) or by splitting edits across commits. Avoid interactive `git add -p` in non-interactive agent terminals.
 
-4. **Approval Before Mutation**:
-   - Present the staged files and proposed commit message(s) to the user before running `git commit`, unless the user explicitly requested direct execution (e.g., *"commit these changes"*, *"auto-commit"*).
+4. **Execute Directly by Default**:
+   - Stage and commit changes directly without pausing for user confirmation, unless the user explicitly asks to preview the commit plan first.
+   - Stop and ask the user only when blocked (for example, failing pre-commit checks you cannot resolve, or suspected secrets/build artifacts in modified files).
 
 ---
 
@@ -101,7 +102,7 @@ This skill automates inspecting the current git working tree changes, structurin
      5. Tests (`test`)
      6. Documentation (`docs`)
 2. **Handle Intertwined Files**:
-   - If a single file contains both styling/refactor and functional logic, stage only the relevant hunks (e.g. with `git add -p` or selective staging) for each step.
+   - If a single file contains both styling/refactor and functional logic, stage only the relevant hunks non-interactively (for example, extract the target hunks and apply them with `git apply --cached`) rather than invoking interactive `git add -p`.
 3. **Avoid Unwanted Artifacts**:
    - Never stage temporary files, scratch scripts, local environment files (`.env.local`), or build artifacts (`.next/`, `dist/`).
 
@@ -127,17 +128,15 @@ If project rules or repository instructions require pre-commit validation:
 
 ---
 
-### Step 5: Present & Execute Commits Sequentially
+### Step 5: Execute Commits Sequentially
 
-1. **Present Granular Plan to User**:
-   - List the sequence of proposed commits with target files and messages.
-2. **Execute Iteratively**:
+1. **Execute Iteratively**:
    - For each planned commit:
      ```bash
      git add <target-files-for-this-step>
      git commit -m "<type>(<scope>): <subject>"
      ```
-3. **Verify Result**:
+2. **Verify Result**:
    - Run `git log -n <count> --stat` to verify each commit was created cleanly.
    - Report the commit sequence and summaries to the user.
 

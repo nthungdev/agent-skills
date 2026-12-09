@@ -150,7 +150,7 @@ For every kept thread/comment:
 ### Step 5: Commit, Push & Conditional PR Update
 
 1. **Commit**:
-   - If code changes were made, invoke the **make-commit** skill to create clean, granular Conventional Commits (in autonomous mode, commit directly without pausing for approval).
+   - If code changes were made, invoke the **make-commit** skill to create clean, granular Conventional Commits.
    - Record the short commit SHA(s) (`git rev-parse --short HEAD` or per-commit SHAs) to reference in thread replies.
 2. **Push**:
    - Push the branch to origin:
