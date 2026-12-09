@@ -9,12 +9,13 @@ A collection of high-productivity AI agent skills following the open [Agent Skil
 | Skill | Description | Key Tools / Dependencies |
 | :--- | :--- | :--- |
 | [`address-pr`](skills/address-pr/SKILL.md) | Triages unresolved PR review comments, verifies them against the codebase, implements fixes, commits/pushes, replies with commit SHAs, and resolves fixed threads. | GitHub MCP or `gh` CLI |
+| [`create-pr`](skills/create-pr/SKILL.md) | Analyzes branch commits/diffs, extracts ticket identifiers, captures/attaches demo media for user-visible changes, and crafts structured, high-level pull requests. | GitHub MCP or `gh` CLI; optional `demo-capture`, `github-attach` |
+| [`deliver-task`](skills/deliver-task/SKILL.md) | Delivers a single task end-to-end from a prompt, local plan, GitHub Issue, or Linear ticket through verified implementation, before/after demo verification, atomic commits, and an open or updated PR. | `git`; optional `demo-capture`, `make-commit`, `create-pr`, `update-pr`, `gh`, Linear |
 | [`demo-capture`](skills/demo-capture/SKILL.md) | Capture retina screenshots (PNG) and video recordings across Web, iOS Simulator, and Android Emulator headlessly. | Playwright, `xcrun simctl`, `adb`, `ffmpeg` |
 | [`github-attach`](skills/github-attach/SKILL.md) | Upload images and video assets to GitHub issues/PRs via `gh --attach` or headless browser composer harvest. | GitHub CLI (`gh >= 2.99`) or Playwright |
-| [`create-pr`](skills/create-pr/SKILL.md) | Analyzes branch commits/diffs, extracts ticket identifiers, and crafts structured, high-level pull requests. | GitHub MCP or `gh` CLI |
 | [`make-commit`](skills/make-commit/SKILL.md) | Breaks down working tree changes into granular, atomic Conventional Commits with clean scope separation. | `git` |
 | [`orchestrate-epic`](skills/orchestrate-epic/SKILL.md) | Coordinates a multi-ticket epic across child Orca worktrees in SDLC waves, maintains a temp markdown tracker, and opens PRs for review. | `orca` CLI (`orchestration` skill); optional Linear, `gh`, `make-commit`, `create-pr` |
-| [`update-pr`](skills/update-pr/SKILL.md) | Inspects incremental delta changes against an existing PR and updates the title and high-level summary. | GitHub MCP or `gh` CLI |
+| [`update-pr`](skills/update-pr/SKILL.md) | Inspects incremental delta changes against an existing PR, refreshes demo media for changed visible flows, handles base retargeting, and updates the title and high-level summary. | GitHub MCP or `gh` CLI; optional `demo-capture`, `github-attach` |
 
 ---
 
@@ -52,6 +53,17 @@ npx skills update -g
 ## Usage & Examples
 
 Once installed, skills trigger automatically from matching requests, or explicitly with `/<skill-name>` in agents that support skill slash commands.
+
+### Single-task end-to-end delivery (`deliver-task`)
+
+- **From an approved plan or clear prompt** (no ticket required):
+  ```text
+  /deliver-task Implement the CSV export plan we just discussed, verify it visually, and open a PR
+  ```
+- **From a GitHub Issue or Linear ticket**:
+  ```text
+  /deliver-task Work #123 end-to-end and attach before/after screenshots to the PR
+  ```
 
 ### Multi-ticket epics (`orchestrate-epic`)
 
@@ -142,6 +154,8 @@ agent-skills/
     │   └── SKILL.md
     ├── create-pr/
     │   └── SKILL.md
+    ├── deliver-task/
+    │   └── SKILL.md
     ├── demo-capture/
     │   ├── SKILL.md
     │   ├── examples/
@@ -154,6 +168,7 @@ agent-skills/
     ├── github-attach/
     │   ├── SKILL.md
     │   └── scripts/
+    │       ├── fit-size.js
     │       └── upload-to-github.js
     ├── make-commit/
     │   └── SKILL.md
