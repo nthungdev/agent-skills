@@ -24,7 +24,7 @@ the user.
 
 - "Capture a screenshot of this page / screen", "record this flow", "make a demo video of the feature".
 - Producing demo assets for a PR, ticket, or review across web or mobile apps.
-- Getting those assets onto a GitHub PR (hand off to **github-attach**) or Linear ticket (hand off to **linear-ticket-e2e**).
+- Getting those assets onto a GitHub PR (hand off to **github-attach**) or delivering a full task with before/after visual verification (hand off to **deliver-task**).
 
 ---
 
@@ -272,13 +272,13 @@ await page.evaluate((text) => {
 
 ## Verification
 
-### OCR Verification (macOS Vision)
-The agent cannot view images directly, so verify that captured screenshots contain expected text and labels:
+### Visual & OCR Verification
+Inspect captured PNGs directly when your agent runtime supports image viewing to verify layout, contrast, and rendered state. Run macOS Vision OCR as an automated text check (or primary check when image viewing is unavailable):
 ```bash
 swiftc -o /tmp/ocr <skill-path>/scripts/ocr.swift
 /tmp/ocr $DEMO_DIR/*.png
 ```
-Confirm the OCR text contains expected rows, buttons, or headers.
+Confirm the rendered UI and OCR text contain expected rows, buttons, or headers without error states.
 
 ### Video Duration Verification
 Verify recording lengths with bundled or system `ffmpeg`:
@@ -301,4 +301,4 @@ $DEMO_DIR/
 
 - **Never commit captured assets:** `$DEMO_DIR` is either git-ignored or outside the repo.
 - **Hand-off to PR:** Use the **github-attach** skill to upload assets to GitHub and obtain clean image links.
-- **Hand-off to Linear:** Use the **linear-ticket-e2e** skill to upload assets to Linear tickets.
+- **Hand-off to single-task delivery:** Use the **deliver-task** skill for end-to-end implementation, before/after verification, commits, and PR creation.
